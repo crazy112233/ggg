@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#140d22">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="مترجم الألعاب">
+<title>مترجم الألعاب المباشر</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://translate.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://tessdata.projectnaptha.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* مترجم الألعاب المباشر: صفحة واحدة تشتغل من أي رابط https
+   قراءة النص: Tesseract.js داخل الجوال (نموذج سريع + قارئين بالتوازي) | الترجمة: Google المجانية، وMyMemory احتياط */
+:root{--panel:rgba(22,14,38,.88);--line:rgba(255,255,255,.14);--ink:#f5f1fd;--mute:#b8acd3;--go:#c6f432;--go-d:#7d9a1c;--hot:#ff5c8a;--fs:26px;
+--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#07040d;color:var(--ink);font:16px/1.5 Tajawal,"Segoe UI",Tahoma,sans-serif;overflow:hidden}
+button,select,input{font:inherit;color:inherit}
+#v{position:fixed;top:0;left:0;width:100%;height:100%;object-fit:cover;background:#07040d}
+.region{position:fixed;z-index:1;border:2px solid var(--go);border-radius:10px;box-shadow:0 0 0 200vmax rgba(5,2,12,.38);pointer-events:none;overflow:hidden}
+.region b{position:absolute;top:6px;right:6px;background:var(--go);color:#1a1030;font-size:12px;font-weight:700;padding:1px 8px;border-radius:6px}
+.region.full b{display:none}
+.region.scan::after{content:"";position:absolute;left:0;right:0;top:0;height:35%;background:linear-gradient(transparent,rgba(198,244,50,.28),transparent);animation:scan 1.1s linear infinite}
+@keyframes scan{from{transform:translateY(-100%)}to{transform:translateY(300%)}}
+.top{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:calc(10px + var(--st)) calc(12px + var(--sr)) 18px calc(12px + var(--sl));background:linear-gradient(rgba(0,0,0,.6),transparent)}
+.pill{display:inline-flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:500;max-width:58vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill i{flex:none;width:10px;height:10px;border-radius:50%;background:#8a809e}
+.pill.live i{background:var(--hot);animation:pulse 1.6s ease-in-out infinite}
+.pill.busy i{background:var(--go)}
+.pill.err i{background:#ffa53d}
+@keyframes pulse{50%{opacity:.3}}
+.tb{display:flex;gap:8px}
+.btn{min-height:46px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:700;font-size:15px;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);white-space:nowrap}
+.btn svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn.main{background:var(--go);color:#1a1030;border-color:transparent;box-shadow:0 4px 0 var(--go-d)}
+.btn.main:active{transform:translateY(2px);box-shadow:0 2px 0 var(--go-d)}
+.btn:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.btn[disabled]{opacity:.55;pointer-events:none}
+.sub{position:fixed;z-index:4;left:calc(10px + var(--sl));right:calc(10px + var(--sr));max-width:900px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px 18px;max-height:40vh;overflow:auto;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.sub.atBot{bottom:calc(84px + var(--sb))}
+.sub.atTop{top:calc(70px + var(--st))}
+.tr{margin:0;font-size:var(--fs);line-height:1.45;font-weight:700;white-space:pre-line;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.or{margin:6px 0 0;font-size:14px;color:var(--mute);white-space:pre-line;unicode-bidi:plaintext;text-align:start}
+.sub.empty .tr{font-size:17px;font-weight:500;color:var(--mute)}
+.sub.fresh{animation:pop .3s ease-out}
+@keyframes pop{from{transform:translateY(6px);opacity:.4}}
+.bar{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;gap:8px;justify-content:center;padding:14px calc(12px + var(--sr)) calc(12px + var(--sb)) calc(12px + var(--sl));background:linear-gradient(transparent,rgba(0,0,0,.65))}
+.bar .main{min-width:112px}
+.draw{position:fixed;top:0;left:0;right:0;bottom:0;z-index:3;touch-action:none;cursor:crosshair}
+.areaTools{position:fixed;z-index:6;left:0;right:0;bottom:0;padding:40px calc(12px + var(--sr)) calc(14px + var(--sb)) calc(12px + var(--sl));background:linear-gradient(transparent,rgba(0,0,0,.8) 45%);text-align:center;pointer-events:none}
+.areaTools p{margin:0 0 10px;font-weight:500;text-shadow:0 1px 3px #000}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;pointer-events:auto}
+.start{position:fixed;top:0;left:0;right:0;bottom:0;z-index:10;overflow:auto;display:flex;align-items:center;justify-content:center;padding:calc(24px + var(--st)) 20px calc(24px + var(--sb));background:radial-gradient(120% 70% at 50% 0,#2e1b50 0,#140d22 62%)}
+.card{width:100%;max-width:460px;margin:auto}
+.card>svg{width:100%;max-width:340px;height:auto;display:block;margin:0 auto 10px}
+h1{font-size:clamp(30px,8vw,42px);line-height:1.08;margin:0 0 8px;font-weight:800;text-wrap:balance}
+.lead{color:var(--mute);margin:0 0 18px;font-size:17px}
+.f{display:grid;gap:6px;margin:0 0 14px;font-weight:500}
+select,input[type=range]{width:100%}
+select{min-height:48px;font-size:16px;background:#22173a;border:1px solid #3d2d60;border-radius:12px;padding:0 12px}
+input[type=range]{accent-color:var(--go);min-height:32px}
+.big{width:100%;min-height:58px;font-size:20px;border-radius:16px}
+.prog{height:8px;border-radius:8px;background:#2a1d45;overflow:hidden;margin:14px 0 6px}
+.prog i{display:block;height:100%;width:0;background:var(--go);transition:width .25s}
+.msg{min-height:1.5em;margin:6px 0 0;color:var(--mute)}
+.msg.err{color:#ff9fb8}
+.tips{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:8px;color:var(--mute);font-size:15px}
+.tips li{padding-right:18px;position:relative}
+.tips li::before{content:"";position:absolute;right:0;top:.55em;width:8px;height:8px;border-radius:2px;background:var(--go)}
+.panel{position:fixed;z-index:9;left:0;right:0;bottom:0;max-height:84vh;overflow:auto;background:#1c1330;border-top:1px solid #3d2d60;border-radius:22px 22px 0 0;padding:16px 18px calc(18px + var(--sb));box-shadow:0 -20px 60px rgba(0,0,0,.55)}
+@media (min-width:720px){.panel{left:auto;right:12px;bottom:12px;width:420px;border:1px solid #3d2d60;border-radius:22px}}
+.ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.ph h2{margin:0;font-size:22px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:500;margin-bottom:6px}
+.chk input{width:22px;height:22px;accent-color:var(--go)}
+.hist{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.hist li{background:#251a3f;border:1px solid #3d2d60;border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:start}
+.ht{margin:0;font-weight:700;font-size:17px}
+.ho{margin:0;color:var(--mute);font-size:14px;unicode-bidi:plaintext;text-align:start}
+.hist time{color:var(--mute);font-size:12px;white-space:nowrap}
+.hist .cp{min-height:36px;padding:0 10px;font-size:13px}
+.muted{color:var(--mute)}
+@media (max-width:440px){.top .btn .l{display:none}.top .btn{width:46px;padding:0}.bar .btn{padding:0 11px;font-size:14px}.bar .main{min-width:96px}}
+@media (max-height:520px){.card>svg{display:none}.start{align-items:flex-start}}
+@media (prefers-reduced-motion:reduce){.region.scan::after,.pill.live i,.sub.fresh{animation:none}}
+</style>
+</head>
+<body>
+<video id="v" playsinline muted autoplay></video>
+<div id="region" class="region"><b>منطقة القراءة</b></div>
+<div id="draw" class="draw" hidden></div>
+
+<header id="top" class="top">
+  <div id="pill" class="pill"><i></i><span id="state">متوقف</span></div>
+  <div class="tb">
+    <button class="btn" id="histBtn" aria-label="السجل"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="l">السجل</span></button>
+    <button class="btn" id="setBtn" aria-label="الإعدادات"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span class="l">الإعدادات</span></button>
+  </div>
+</header>
+
+<section id="sub" class="sub atBot empty" aria-live="polite">
+  <p id="tr" class="tr">وجّه الكاميرا على شاشة اللعبة، والترجمة بتطلع هنا لحالها.</p>
+  <p id="or" class="or" dir="auto"></p>
+</section>
+
+<nav id="bar" class="bar">
+  <button class="btn main" id="play"><svg viewBox="0 0 24 24" id="playIco"><path d="M8 5v14M16 5v14"/></svg><span id="playTxt">إيقاف</span></button>
+  <button class="btn" id="now"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>ترجم الحين</button>
+  <button class="btn" id="area"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>المنطقة</button>
+</nav>
+
+<div id="areaTools" class="areaTools" hidden>
+  <p>اسحب بإصبعك على مكان الكلام في شاشة اللعبة، أو اختر جاهز:</p>
+  <div class="row">
+    <button class="btn" data-p="full">كامل</button>
+    <button class="btn" data-p="top">فوق</button>
+    <button class="btn" data-p="middle">وسط</button>
+    <button class="btn" data-p="bottom">تحت</button>
+    <button class="btn main" id="areaDone">تم</button>
+  </div>
+</div>
+
+<div id="settings" class="panel" role="dialog" aria-label="الإعدادات" hidden>
+  <div class="ph"><h2>الإعدادات</h2><button class="btn" data-close>إغلاق</button></div>
+  <label class="f">لغة اللعبة<select id="src2"></select></label>
+  <label class="f">الترجمة إلى<select id="tgt"><option value="ar">العربية</option><option value="en">English</option></select></label>
+  <label class="f">الوضع
+    <select id="mode"><option value="turbo">سريع جداً (للألعاب اللي كلامها سريع)</option><option value="accurate">دقيق (أبطأ شوي)</option></select>
+  </label>
+  <label class="f">حجم خط الترجمة<input type="range" id="fs" min="18" max="44" step="2"></label>
+  <label class="f">مكان الترجمة<select id="pos"><option value="auto">تلقائي (عكس منطقة القراءة)</option><option value="bottom">تحت</option><option value="top">فوق</option></select></label>
+  <label class="chk"><input type="checkbox" id="showOr">إظهار النص الأصلي تحت الترجمة</label>
+  <label class="chk"><input type="checkbox" id="speak">قراءة الترجمة بصوت</label>
+  <label class="f" id="zoomRow" hidden>تقريب الكاميرا<input type="range" id="zoom"></label>
+  <button class="btn" id="fsBtn">ملء الشاشة</button>
+</div>
+
+<div id="history" class="panel" role="dialog" aria-label="السجل" hidden>
+  <div class="ph"><h2>السجل</h2><button class="btn" data-close>إغلاق</button></div>
+  <ol id="hist" class="hist"></ol>
+  <p id="histEmpty" class="muted">ما فيه ترجمات للحين.</p>
+  <button class="btn" id="clearHist">مسح السجل</button>
+</div>
+
+<div id="start" class="start">
+  <div class="card">
+    <svg viewBox="0 0 300 150" aria-hidden="true">
+      <polygon points="64,56 128,80 128,104 64,74" fill="#c6f432" opacity=".13"/>
+      <rect x="110" y="16" width="176" height="104" rx="10" fill="#2a1d45" stroke="#3d2d60" stroke-width="2"/>
+      <rect x="118" y="24" width="160" height="88" rx="5" fill="#0b0716"/>
+      <circle cx="160" cy="52" r="14" fill="#3d2d60"/><rect x="190" y="40" width="60" height="26" rx="4" fill="#22173a"/>
+      <rect x="128" y="80" width="140" height="24" rx="4" fill="#1f1533" stroke="#c6f432" stroke-width="1.5"/>
+      <rect x="136" y="87" width="88" height="3.5" rx="1.5" fill="#b8acd3"/><rect x="136" y="94" width="60" height="3.5" rx="1.5" fill="#b8acd3"/>
+      <rect x="182" y="120" width="32" height="6" fill="#3d2d60"/><rect x="166" y="126" width="64" height="5" rx="2.5" fill="#3d2d60"/>
+      <polygon points="28,120 56,120 64,134 20,134" fill="#3d2d60"/>
+      <rect x="20" y="38" width="44" height="84" rx="8" fill="#1f1533" stroke="#c6f432" stroke-width="2"/>
+      <circle cx="58" cy="46" r="3" fill="#ff5c8a"/>
+      <rect x="25" y="54" width="34" height="58" rx="3" fill="#0b0716"/>
+      <rect x="28" y="92" width="28" height="5" rx="2" fill="#c6f432"/><rect x="33" y="100" width="18" height="4" rx="2" fill="#c6f432" opacity=".6"/>
+    </svg>
+    <h1>مترجم الألعاب المباشر</h1>
+    <p class="lead">ثبّت الجوال قدام الشاشة، والترجمة تطلع لحالها كل ما تغيّر الكلام في اللعبة.</p>
+    <label class="f">لغة اللعبة<select id="src"></select></label>
+    <button class="btn main big" id="go">ابدأ الترجمة</button>
+    <div class="prog" id="progBox" hidden><i id="prog"></i></div>
+    <p class="msg" id="msg" role="status"></p>
+    <ul class="tips">
+      <li>حط الجوال على حامل أو اسنده بحيث تكون شاشة اللعبة واضحة في الكاميرا.</li>
+      <li>بعد ما تبدأ، حدد صندوق الكلام بس. كل ما صغرت المنطقة، صارت الترجمة أسرع وأدق.</li>
+      <li>أول مرة يحمّل قارئ النصوص (تقريباً ٥ ميجا)، وبعدها يفتح أسرع.</li>
+      <li>الترجمة تحتاج إنترنت، وقراءة النص تصير داخل جوالك.</li>
+    </ul>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var EMBED=false;try{EMBED=window.self!==window.top}catch(e){EMBED=true}
+var IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+
+// [رمز Tesseract، رمز الترجمة، الاسم]
+var LANGS=[['eng','en','الإنجليزية'],['jpn','ja','اليابانية'],['kor','ko','الكورية'],['chi_sim','zh-CN','الصينية (مبسطة)'],['chi_tra','zh-TW','الصينية (تقليدية)'],['rus','ru','الروسية'],['fra','fr','الفرنسية'],['spa','es','الإسبانية'],['deu','de','الألمانية'],['por','pt','البرتغالية'],['ita','it','الإيطالية'],['tur','tr','التركية']];
+var PRESETS={full:{x:0,y:0,w:1,h:1},top:{x:.03,y:.06,w:.94,h:.38},middle:{x:.03,y:.3,w:.94,h:.4},bottom:{x:.03,y:.55,w:.94,h:.38}};
+// سريع جداً: نموذج قراءة خفيف، قارئين بالتوازي، ويترجم أول ما يتغيّر الكلام بدون انتظار
+var MODES={
+  turbo:{tick:120,workers:2,waitStill:false,recheck:1500,maxIdle:6000,capW:1400,fast:true},
+  accurate:{tick:400,workers:1,waitStill:true,recheck:4000,maxIdle:15000,capW:1600,fast:false}
+};
+var FAST_PATHS=['https://tessdata.projectnaptha.com/4.0.0_fast','https://raw.githubusercontent.com/naptha/tessdata/gh-pages/4.0.0_fast'];
+var DEF={src:'eng',tgt:'ar',mode:'turbo',fs:26,pos:'auto',showOr:true,speak:false,region:PRESETS.full,seenArea:false};
+
+var S=Object.assign({},DEF);
+try{var saved=JSON.parse(localStorage.getItem('glt-set')||'null');if(saved&&typeof saved==='object')S=Object.assign(S,saved)}catch(e){}
+if(!LANGS.some(function(l){return l[0]===S.src}))S.src='eng';
+if(!MODES[S.mode])S.mode='turbo';
+function M(){return MODES[S.mode]||MODES.turbo}
+function save(){try{localStorage.setItem('glt-set',JSON.stringify(S))}catch(e){}}
+var H=[];try{H=JSON.parse(localStorage.getItem('glt-hist')||'[]')||[]}catch(e){H=[]}
+function saveHist(){try{localStorage.setItem('glt-hist',JSON.stringify(H))}catch(e){}}
+
+var video=$('v'),regionEl=$('region'),pill=$('pill'),stateTxt=$('state'),sub=$('sub'),trEl=$('tr'),orEl=$('or'),
+  startEl=$('start'),goBtn=$('go'),progBox=$('progBox'),progEl=$('prog'),msgEl=$('msg'),srcA=$('src'),srcB=$('src2'),
+  tgtSel=$('tgt'),modeSel=$('mode'),fsIn=$('fs'),posSel=$('pos'),showOrChk=$('showOr'),speakChk=$('speak'),
+  zoomRow=$('zoomRow'),zoomIn=$('zoom'),playBtn=$('play'),playTxt=$('playTxt'),playIco=$('playIco'),nowBtn=$('now'),
+  areaBtn=$('area'),setP=$('settings'),histP=$('history'),histList=$('hist'),histEmpty=$('histEmpty'),
+  drawEl=$('draw'),areaTools=$('areaTools'),barEl=$('bar'),topEl=$('top');
+
+[srcA,srcB].forEach(function(sel){
+  LANGS.forEach(function(l){var o=document.createElement('option');o.value=l[0];o.textContent=l[2];sel.appendChild(o)});
+  sel.value=S.src;
+});
+function langRow(){for(var i=0;i<LANGS.length;i++)if(LANGS[i][0]===S.src)return LANGS[i];return LANGS[0]}
+function cjk(){return S.src==='jpn'||S.src==='chi_sim'||S.src==='chi_tra'}
+
+function applyUI(){
+  document.documentElement.style.setProperty('--fs',S.fs+'px');
+  var R=S.region,pos=S.pos==='auto'?((R.y+R.h/2>.55)?'top':'bottom'):S.pos;
+  sub.classList.toggle('atTop',pos==='top');sub.classList.toggle('atBot',pos!=='top');
+  orEl.hidden=!S.showOr;
+  trEl.dir=S.tgt==='ar'?'rtl':'ltr';
+  tgtSel.value=S.tgt;modeSel.value=S.mode;fsIn.value=S.fs;posSel.value=S.pos;
+  showOrChk.checked=S.showOr;speakChk.checked=S.speak;
+  drawRegion();
+}
+function drawRegion(){
+  var R=S.region;
+  regionEl.style.left=(R.x*100)+'%';regionEl.style.top=(R.y*100)+'%';
+  regionEl.style.width=(R.w*100)+'%';regionEl.style.height=(R.h*100)+'%';
+  regionEl.classList.toggle('full',R.w>.97&&R.h>.97);
+}
+
+var started=false,running=false,editing=false,forceNow=false,lastLat=0;
+function setState(cls,text){pill.className='pill '+(cls||'');stateTxt.textContent=text}
+function setIdle(extra){
+  if(running)setState('live',extra||(lastLat?'مباشر · آخر ترجمة خلال '+(lastLat/1000).toFixed(1)+' ث':'يراقب الشاشة'));
+  else setState('',extra?'متوقف · '+extra:'متوقف');
+}
+function showMsg(t,err){msgEl.textContent=t||'';msgEl.classList.toggle('err',!!err)}
+function setProg(p){progBox.hidden=false;progEl.style.width=Math.round(Math.max(.03,Math.min(1,p))*100)+'%'}
+function withTimeout(p,ms,msg){
+  return new Promise(function(res,rej){
+    var t=setTimeout(function(){rej({ui:msg})},ms);
+    p.then(function(v){clearTimeout(t);res(v)},function(e){clearTimeout(t);rej(e)});
+  });
+}
+function kill(w){try{var p=w.terminate();if(p&&p.catch)p.catch(function(){})}catch(e){}}
+
+/* ---------- الكاميرا ---------- */
+var stream=null,track=null;
+async function startCamera(){
+  if(window.isSecureContext===false||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    throw {ui:'لازم تفتح الصفحة من رابط يبدأ بـ https:// وبمتصفح كروم أو سفاري، مو من ملف محفوظ في الجوال.'};
+  }
+  var tries=[
+    {audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}},
+    {audio:false,video:{facingMode:'environment'}},
+    {audio:false,video:true}
+  ],err=null;
+  for(var i=0;i<tries.length&&!stream;i++){
+    try{stream=await navigator.mediaDevices.getUserMedia(tries[i])}
+    catch(e){err=e;if(e&&(e.name==='NotAllowedError'||e.name==='SecurityError'))break}
+  }
+  if(!stream)throw err||{};
+  video.srcObject=stream;
+  var p=video.play();if(p&&p.then)await p;
+  track=stream.getVideoTracks()[0];
+  try{var a=track.applyConstraints({advanced:[{focusMode:'continuous'}]});if(a&&a.catch)a.catch(function(){})}catch(e){}
+  setupZoom();
+}
+function camMsg(e){
+  if(e&&e.ui)return e.ui;
+  var n=e&&e.name;
+  if(n==='NotAllowedError'||n==='SecurityError'){
+    if(EMBED)return 'الصفحة مفتوحة داخل تطبيق ثاني (مثل Claude)، وهو يمنع الكاميرا حتى لو سمحت لها. افتح رابط موقعك (github.io) في سفاري أو كروم مباشرة.';
+    if(IOS)return 'سفاري مانع الكاميرا عن هذا الموقع. اضغط «عع» في شريط العنوان ← إعدادات موقع الويب ← الكاميرا ← سماح، وبعدها حدّث الصفحة.';
+    return 'المتصفح مانع الكاميرا عن هذا الموقع. اضغط رمز القفل جنب الرابط ← الأذونات ← الكاميرا ← سماح، وبعدها حدّث الصفحة.';
+  }
+  if(n==='NotFoundError'||n==='OverconstrainedError')return 'ما لقيت كاميرا في الجهاز.';
+  if(n==='NotReadableError')return 'الكاميرا مستخدمة في تطبيق ثاني. سكّره وجرّب مرة ثانية.';
+  return 'ما قدرت أشغّل الكاميرا. جرّب متصفح كروم أو سفاري.';
+}
+function setupZoom(){
+  try{
+    var caps=track.getCapabilities?track.getCapabilities():{};
+    if(caps.zoom&&caps.zoom.max>caps.zoom.min){
+      zoomIn.min=caps.zoom.min;zoomIn.max=caps.zoom.max;zoomIn.step=caps.zoom.step||.1;
+      var st=track.getSettings?track.getSettings():{};
+      zoomIn.value=st.zoom||caps.zoom.min;zoomRow.hidden=false;
+    }
+  }catch(e){}
+}
+zoomIn.addEventListener('input',function(){
+  try{var a=track.applyConstraints({advanced:[{zoom:parseFloat(zoomIn.value)}]});if(a&&a.catch)a.catch(function(){})}catch(e){}
+  resetDetect();
+});
+async function keepAwake(){try{if('wakeLock' in navigator)await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState==='visible'&&started){keepAwake();var p=video.play();if(p&&p.catch)p.catch(function(){})}
+});
+
+/* ---------- قارئ النصوص: أكثر من قارئ بالتوازي ---------- */
+var pool=[],gen=0,okPath=null,inflight=0;
+function wOpts(onProg,path){
+  var o={errorHandler:function(e){console.warn(e)}};
+  if(onProg)o.logger=function(m){if(m&&typeof m.progress==='number')onProg(m.status,m.progress)};
+  if(path){o.langPath=path;o.cachePath='fast'}
+  return o;
+}
+async function makeFirst(onProg){
+  if(M().fast){
+    for(var i=0;i<FAST_PATHS.length;i++){
+      try{
+        var w=await withTimeout(Tesseract.createWorker(S.src,1,wOpts(onProg,FAST_PATHS[i])),60000,'t');
+        okPath=FAST_PATHS[i];return w;
+      }catch(e){console.warn('fast data failed',FAST_PATHS[i],e)}
+    }
+  }
+  okPath=null;
+  return Tesseract.createWorker(S.src,1,wOpts(onProg,null));
+}
+async function buildPool(onProg){
+  if(typeof Tesseract==='undefined'||!Tesseract.createWorker)throw {ui:'ما قدرت أحمّل قارئ النصوص. تأكد من الإنترنت وحدّث الصفحة.'};
+  var myGen=++gen,old=pool;
+  pool=[];inflight=0;regionEl.classList.remove('scan');
+  old.forEach(function(s){kill(s.w)});
+  var w=await makeFirst(onProg);
+  if(myGen!==gen){kill(w);return}
+  pool.push({w:w,busy:false,psm:null});
+  for(var i=1;i<M().workers;i++){
+    Tesseract.createWorker(S.src,1,wOpts(null,okPath)).then(function(w2){
+      if(myGen!==gen){kill(w2);return}
+      pool.push({w:w2,busy:false,psm:null});
+    },function(e){console.warn('extra worker failed',e)});
+  }
+}
+function freeSlot(){for(var i=0;i<pool.length;i++)if(!pool[i].busy)return pool[i];return null}
+
+/* منطقة القراءة: نسب من الشاشة نحولها لبكسلات الفيديو (الفيديو معروض بـ cover) */
+function regionPx(){
+  var vw=video.videoWidth,vh=video.videoHeight;if(!vw||!vh)return null;
+  var W=video.clientWidth||window.innerWidth,Hh=video.clientHeight||window.innerHeight;
+  var s=Math.max(W/vw,Hh/vh),ox=(W-vw*s)/2,oy=(Hh-vh*s)/2,R=S.region;
+  var x=(R.x*W-ox)/s,y=(R.y*Hh-oy)/s,w=R.w*W/s,h=R.h*Hh/s;
+  if(x<0){w+=x;x=0}if(y<0){h+=y;y=0}
+  if(x+w>vw)w=vw-x;if(y+h>vh)h=vh-y;
+  if(w<16||h<16)return null;
+  return {x:x,y:y,w:w,h:h};
+}
+
+/* بصمة صغيرة للمنطقة عشان نعرف متى تغيّر الكلام */
+var tc=document.createElement('canvas'),tctx=tc.getContext('2d',{willReadFrequently:true});
+function thumb(r){
+  var w=96,h=Math.max(8,Math.min(96,Math.round(96*r.h/r.w)));
+  tc.width=w;tc.height=h;
+  tctx.drawImage(video,r.x,r.y,r.w,r.h,0,0,w,h);
+  var d=tctx.getImageData(0,0,w,h).data,n=w*h,g=new Float32Array(n),sum=0,i;
+  for(i=0;i<n;i++){var v=d[i*4]*.299+d[i*4+1]*.587+d[i*4+2]*.114;g[i]=v;sum+=v}
+  var m=sum/n;for(i=0;i<n;i++)g[i]-=m;
+  return g;
+}
+function diff(a,b){
+  if(!a||!b||a.length!==b.length)return 1;
+  var c=0;for(var i=0;i<a.length;i++)if(Math.abs(a[i]-b[i])>14)c++;
+  return c/a.length;
+}
+
+/* تجهيز الصورة: حجم مناسب لطول السطر، رمادي، تباين، والكلام دايماً غامق على فاتح */
+var scaleAdj=1;
+function grabForOCR(r){
+  var k=scaleAdj;
+  if(r.w*k<560)k=560/r.w;
+  if(r.w*k>M().capW)k=M().capW/r.w;
+  if(r.h*k>1000)k=1000/r.h;
+  var W=Math.max(16,Math.round(r.w*k)),Hh=Math.max(16,Math.round(r.h*k));
+  var c=document.createElement('canvas');c.width=W;c.height=Hh;
+  var x=c.getContext('2d',{willReadFrequently:true});
+  x.drawImage(video,r.x,r.y,r.w,r.h,0,0,W,Hh);
+  var img=x.getImageData(0,0,W,Hh),d=img.data,n=W*Hh,hist=new Uint32Array(256),g=new Uint8Array(n),i,j,v;
+  for(i=0,j=0;i<n;i++,j+=4){v=(d[j]*77+d[j+1]*150+d[j+2]*29)>>8;g[i]=v;hist[v]++}
+  function pct(p){var t=n*p,a=0;for(var q=0;q<256;q++){a+=hist[q];if(a>=t)return q}return 255}
+  var p02=pct(.02),p05=pct(.05),p50=pct(.5),p95=pct(.95),p98=pct(.98);
+  var inv=(p95-p50)>(p50-p05); // الأقلية الفاتحة = كلام فاتح على خلفية غامقة
+  var range=Math.max(30,p98-p02);
+  for(i=0,j=0;i<n;i++,j+=4){
+    v=(g[i]-p02)*255/range;v=v<0?0:v>255?255:v;if(inv)v=255-v;
+    d[j]=d[j+1]=d[j+2]=v;d[j+3]=255;
+  }
+  x.putImageData(img,0,0);
+  c._k=k;
+  return c;
+}
+function allLines(data){
+  if(data&&data.lines&&data.lines.length)return data.lines;
+  var out=[];
+  if(data&&data.blocks)data.blocks.forEach(function(b){(b.paragraphs||[]).forEach(function(p){(p.lines||[]).forEach(function(l){out.push(l)})})});
+  return out;
+}
+/* يضبط الحجم الجاي بحيث يكون طول السطر حوالي 36 بكسل: أسرع للخط الكبير وأدق للصغير */
+function adaptScale(data,k){
+  var hs=[];
+  allLines(data).forEach(function(l){if(l.bbox&&l.confidence>=60){var h=l.bbox.y1-l.bbox.y0;if(h>4)hs.push(h)}});
+  if(!hs.length)return;
+  hs.sort(function(a,b){return a-b});
+  var want=k*(36/hs[hs.length>>1]);
+  want=Math.max(.35,Math.min(2.5,want));
+  scaleAdj=scaleAdj*.5+want*.5;
+}
+
+/* تنظيف نتيجة القراءة وتقسيمها لمقاطع */
+var reL;try{reL=new RegExp('\\p{L}','gu')}catch(e){reL=/[A-Za-z\u00C0-\u024F\u0370-\u03FF\u0400-\u04FF\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF]/g}
+function letters(s){var m=s.match(reL);return m?m.length:0}
+function cleanLine(t){return String(t||'').replace(/[|_~=<>\\{}\[\]@#^*]+/g,' ').replace(/\s+/g,' ').trim()}
+function good(t){var L=letters(t),ns=t.replace(/\s/g,'').length;return ns>0&&L>=(cjk()?2:3)&&L/ns>=.55}
+function lineText(l){
+  if(l.words&&l.words.length){
+    var ws=l.words.filter(function(w){return w.confidence>=40}).map(function(w){return w.text});
+    return ws.join(cjk()?'':' ');
+  }
+  return l.text||'';
+}
+function segments(data){
+  var out=[],sep=cjk()?'':' ',paras=data&&data.paragraphs;
+  if((!paras||!paras.length)&&data&&data.blocks){paras=[];data.blocks.forEach(function(b){(b.paragraphs||[]).forEach(function(p){paras.push(p)})})}
+  if(paras&&paras.length){
+    paras.forEach(function(p){
+      var lines=[];
+      (p.lines||[]).forEach(function(l){
+        if(typeof l.confidence==='number'&&l.confidence<50)return;
+        var t=cleanLine(lineText(l));if(t&&good(t))lines.push(t);
+      });
+      if(lines.length)out.push(lines.join(sep).replace(/-\s+(?=[a-z])/g,''));
+    });
+  }else if(data&&data.text){
+    data.text.split(/\n\s*\n/).forEach(function(b){var t=cleanLine(b.replace(/\n/g,sep));if(t&&good(t))out.push(t)});
+  }
+  return out.slice(0,8);
+}
+function norm(s){return String(s||'').toLowerCase().replace(/[.,!?;:'"()\-…。、！？「」]/g,'').replace(/\s+/g,' ').trim()}
+function sim(a,b){
+  a=norm(a);b=norm(b);if(a===b)return 1;if(a.length<2||b.length<2)return 0;
+  var m={},n=0,i,g;
+  for(i=0;i<a.length-1;i++){g=a.substr(i,2);m[g]=(m[g]||0)+1}
+  for(i=0;i<b.length-1;i++){g=b.substr(i,2);if(m[g]>0){m[g]--;n++}}
+  return 2*n/(a.length+b.length-2);
+}
+/* هل الكلام الجديد تكملة للقديم (كلام يُكتب حرف حرف)؟ */
+function isExtension(a,b){
+  a=norm(a);b=norm(b);if(!a||!b||b.length<a.length)return false;
+  return b.indexOf(a.slice(0,Math.max(3,Math.floor(a.length*.8))))===0;
+}
+
+/* ---------- الترجمة ---------- */
+function tFetch(url,ms){
+  if(typeof AbortController==='undefined')return fetch(url);
+  var c=new AbortController(),t=setTimeout(function(){c.abort()},ms);
+  return fetch(url,{signal:c.signal}).then(function(r){clearTimeout(t);return r},function(e){clearTimeout(t);throw e});
+}
+async function gtx(text,sl,tl){
+  var r=await tFetch('https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl='+encodeURIComponent(sl)+'&tl='+encodeURIComponent(tl)+'&q='+encodeURIComponent(text),6000);
+  if(!r.ok)throw new Error('g'+r.status);
+  var j=await r.json();if(!j||!j[0])throw new Error('g-empty');
+  return j[0].map(function(x){return x&&x[0]?x[0]:''}).join('');
+}
+async function mym(text,sl,tl){
+  var r=await tFetch('https://api.mymemory.translated.net/get?langpair='+encodeURIComponent(sl+'|'+tl)+'&q='+encodeURIComponent(text.slice(0,450)),8000);
+  var j=await r.json(),t=j&&j.responseData&&j.responseData.translatedText;
+  if(!t||Number(j.responseStatus)>=400||/MYMEMORY WARNING/i.test(t))throw new Error('m');
+  return t;
+}
+var cache=new Map(),gFail=0;
+async function translate(text){
+  var sl=langRow()[1],tl=S.tgt,key=sl+'>'+tl+':'+text;
+  if(cache.has(key))return cache.get(key);
+  var out=null;
+  if(gFail<3||Math.random()<.25){try{out=await gtx(text,sl,tl);gFail=0}catch(e){gFail++}}
+  if(out==null)out=await mym(text,sl,tl);
+  cache.set(key,out);if(cache.size>500)cache.delete(cache.keys().next().value);
+  return out;
+}
+
+/* ---------- الصوت ---------- */
+var voice=null;
+function pickVoice(){
+  if(!window.speechSynthesis)return;
+  var vs=speechSynthesis.getVoices()||[];
+  voice=vs.filter(function(v){return v.lang&&v.lang.toLowerCase().indexOf(S.tgt)===0})[0]||null;
+}
+if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function say(t){
+  if(!window.speechSynthesis||!t)return;
+  try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang=S.tgt==='ar'?'ar-SA':'en-US';if(voice)u.voice=voice;u.rate=1.1;speechSynthesis.speak(u)}catch(e){}
+}
+
+/* ---------- الحلقة التلقائية ---------- */
+var prevTh=null,lastTh=null,stable=0,dirty=true,lastDispatch=0,shownO='',shownSeq=0,seq=0,loopT=null;
+var CHANGE=.004,STILL=.0025,NOISE=.0008;
+function resetDetect(){prevTh=null;lastTh=null;dirty=true;shownO='';scaleAdj=1}
+function loop(){
+  clearTimeout(loopT);
+  loopT=setTimeout(function(){try{tick()}catch(e){console.error(e)}loop()},M().tick);
+}
+function tick(){
+  if(editing||!pool.length||video.readyState<2||!video.videoWidth)return;
+  if(!running&&!forceNow)return;
+  var slot=freeSlot();if(!slot)return;
+  var r=regionPx();if(!r)return;
+  var m=M(),th=thumb(r),dPrev=diff(th,prevTh),dLast=diff(th,lastTh);
+  prevTh=th;stable=dPrev<STILL?stable+1:0;
+  if(dLast>CHANGE)dirty=true;
+  var now=Date.now();
+  var due=forceNow||(dirty&&(!m.waitStill||stable>=1))||(now-lastDispatch>m.recheck&&dLast>NOISE)||(now-lastDispatch>m.maxIdle);
+  if(!due)return;
+  var forced=forceNow;forceNow=false;
+  lastTh=th;dirty=false;lastDispatch=now;
+  processFrame(slot,grabForOCR(r),forced,++seq,gen,now);
+}
+async function processFrame(slot,canvas,forced,mySeq,myGen,t0){
+  slot.busy=true;inflight++;regionEl.classList.add('scan');
+  var res=null;
+  try{
+    var psm=(S.region.w*S.region.h>.7)?'3':'6';
+    if(slot.psm!==psm){
+      await slot.w.setParameters({tessedit_pageseg_mode:psm,preserve_interword_spaces:'1',tessedit_do_invert:M().fast?'0':'1'});
+      slot.psm=psm;
+    }
+    res=await slot.w.recognize(canvas,{},{text:true,blocks:true,hocr:false,tsv:false});
+  }catch(e){
+    if(myGen===gen){console.error(e);setState('err','صار خطأ في القراءة، بيحاول مرة ثانية')}
+  }finally{
+    slot.busy=false;
+    if(myGen===gen){inflight=Math.max(0,inflight-1);if(!inflight)regionEl.classList.remove('scan')}
+  }
+  if(!res||myGen!==gen||mySeq<=shownSeq)return;
+  try{
+    var data=res.data;adaptScale(data,canvas._k||1);
+    var segs=segments(data);
+    if(!segs.length)return;
+    var joined=segs.join('\n');
+    if(!forced&&sim(joined,shownO)>=.86)return;
+    var outs=await Promise.all(segs.map(function(s){return translate(s).catch(function(){return null})}));
+    if(myGen!==gen||mySeq<=shownSeq)return;
+    if(outs.every(function(o){return o==null})){setState('err','ما فيه اتصال بالترجمة');return}
+    var pairs=segs.map(function(s,i){return {o:s,t:outs[i]||'…'}});
+    var ext=isExtension(shownO,joined);
+    show(pairs);shownO=joined;shownSeq=mySeq;addHist(pairs,ext);
+    if(S.speak)say(pairs.map(function(p){return p.t}).join('. '));
+    lastLat=Date.now()-t0;setIdle();
+  }catch(e){console.error(e)}
+}
+function show(pairs){
+  trEl.textContent=pairs.map(function(p){return p.t}).join('\n');
+  orEl.textContent=pairs.map(function(p){return p.o}).join('\n');
+  sub.classList.remove('empty');sub.classList.remove('fresh');void sub.offsetWidth;sub.classList.add('fresh');
+}
+
+/* ---------- السجل ---------- */
+var lastHistN=0;
+function addHist(pairs,replaceLast){
+  if(replaceLast&&lastHistN)H.splice(0,lastHistN);
+  var t=Date.now();
+  pairs.slice().reverse().forEach(function(p){H.unshift({o:p.o,t:p.t,at:t})});
+  lastHistN=pairs.length;H=H.slice(0,80);saveHist();if(!histP.hidden)renderHist();
+}
+function renderHist(){
+  histList.textContent='';histEmpty.hidden=H.length>0;
+  H.forEach(function(h){
+    var li=document.createElement('li'),a=document.createElement('p'),tm=document.createElement('time'),b=document.createElement('p'),cp=document.createElement('button');
+    a.className='ht';a.textContent=h.t;a.dir='auto';
+    tm.textContent=new Date(h.at).toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'});
+    b.className='ho';b.textContent=h.o;b.dir='auto';
+    cp.className='btn cp';cp.textContent='نسخ';
+    cp.addEventListener('click',function(){
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(h.t).then(function(){cp.textContent='تم';setTimeout(function(){cp.textContent='نسخ'},1200)},function(){});
+    });
+    li.appendChild(a);li.appendChild(tm);li.appendChild(b);li.appendChild(cp);histList.appendChild(li);
+  });
+}
+$('clearHist').addEventListener('click',function(){H=[];lastHistN=0;saveHist();renderHist()});
+
+/* ---------- تحديد المنطقة ---------- */
+var prevRegion=null,drag=null;
+function openArea(){
+  editing=true;prevRegion=Object.assign({},S.region);
+  areaTools.hidden=false;drawEl.hidden=false;barEl.hidden=true;
+  topEl.style.visibility='hidden';sub.style.visibility='hidden';
+  setP.hidden=true;histP.hidden=true;
+}
+function closeArea(){
+  editing=false;areaTools.hidden=true;drawEl.hidden=true;barEl.hidden=false;
+  topEl.style.visibility='';sub.style.visibility='';
+  save();applyUI();resetDetect();forceNow=true;
+}
+function cl(v){return v<0?0:v>1?1:v}
+function pt(e){
+  var t=(e.touches&&e.touches[0])||(e.changedTouches&&e.changedTouches[0])||e;
+  return {x:cl(t.clientX/window.innerWidth),y:cl(t.clientY/window.innerHeight)};
+}
+function dStart(e){e.preventDefault();drag=pt(e)}
+function dMove(e){
+  if(!drag)return;e.preventDefault();
+  var p=pt(e);
+  S.region={x:Math.min(drag.x,p.x),y:Math.min(drag.y,p.y),w:Math.abs(p.x-drag.x),h:Math.abs(p.y-drag.y)};
+  drawRegion();
+}
+function dEnd(){
+  if(!drag)return;drag=null;
+  if(S.region.w<.08||S.region.h<.05){S.region=prevRegion;drawRegion()}
+  else prevRegion=Object.assign({},S.region);
+}
+drawEl.addEventListener('touchstart',dStart,{passive:false});
+drawEl.addEventListener('touchmove',dMove,{passive:false});
+drawEl.addEventListener('touchend',dEnd);drawEl.addEventListener('touchcancel',dEnd);
+drawEl.addEventListener('mousedown',dStart);
+window.addEventListener('mousemove',dMove);window.addEventListener('mouseup',dEnd);
+Array.prototype.forEach.call(document.querySelectorAll('[data-p]'),function(b){
+  b.addEventListener('click',function(){S.region=Object.assign({},PRESETS[b.getAttribute('data-p')]);prevRegion=Object.assign({},S.region);drawRegion()});
+});
+$('areaDone').addEventListener('click',closeArea);
+areaBtn.addEventListener('click',openArea);
+
+/* ---------- الأزرار والإعدادات ---------- */
+function setPlay(){
+  playTxt.textContent=running?'إيقاف':'تشغيل';
+  playIco.innerHTML=running?'<path d="M8 5v14M16 5v14"/>':'<path d="M7 4l13 8-13 8z"/>';
+  setIdle();
+}
+playBtn.addEventListener('click',function(){running=!running;if(running)resetDetect();setPlay()});
+nowBtn.addEventListener('click',function(){forceNow=true;dirty=true;setState('busy','يقرأ الحين…')});
+$('histBtn').addEventListener('click',function(){var o=histP.hidden;setP.hidden=true;histP.hidden=!o;if(o)renderHist()});
+$('setBtn').addEventListener('click',function(){var o=setP.hidden;histP.hidden=true;setP.hidden=!o});
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-close]')){setP.hidden=true;histP.hidden=true}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){setP.hidden=true;histP.hidden=true;if(editing)closeArea()}});
+
+async function rebuild(label){
+  var was=running;running=false;setState('busy',label+'…');
+  try{
+    await withTimeout(buildPool(function(st,p){setState('busy',label+' '+Math.round(p*100)+'٪')}),150000,'x');
+    running=was;resetDetect();setPlay();
+  }catch(e){console.error(e);running=was;setPlay();setState('err','ما قدرت أجهّز القارئ، تأكد من النت')}
+}
+srcA.addEventListener('change',function(){S.src=srcA.value;srcB.value=S.src;save()});
+srcB.addEventListener('change',function(){S.src=srcB.value;srcA.value=S.src;save();if(started)rebuild('تحميل لغة اللعبة')});
+modeSel.addEventListener('change',function(){S.mode=modeSel.value;save();if(started)rebuild('تجهيز الوضع')});
+tgtSel.addEventListener('change',function(){S.tgt=tgtSel.value;save();applyUI();pickVoice();resetDetect();forceNow=true});
+fsIn.addEventListener('input',function(){S.fs=parseInt(fsIn.value,10)||26;save();applyUI()});
+posSel.addEventListener('change',function(){S.pos=posSel.value;save();applyUI()});
+showOrChk.addEventListener('change',function(){S.showOr=showOrChk.checked;save();applyUI()});
+speakChk.addEventListener('change',function(){S.speak=speakChk.checked;save();if(S.speak)say(S.tgt==='ar'?'تم تشغيل القراءة':'Voice on')});
+$('fsBtn').addEventListener('click',function(){
+  var el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(document.fullscreenElement||document.webkitFullscreenElement){var x=document.exitFullscreen||document.webkitExitFullscreen;if(x)x.call(document)}
+  else if(f){try{var p=f.call(el);if(p&&p.catch)p.catch(function(){})}catch(e){}}
+});
+
+/* ---------- البداية ---------- */
+var LABELS={'loading tesseract core':'تحميل المحرك','initializing tesseract':'تجهيز المحرك','loading language traineddata':'تحميل اللغة','initializing api':'تجهيز القراءة','initialized api':'جاهز'};
+goBtn.addEventListener('click',async function(){
+  goBtn.disabled=true;showMsg('');setProg(.03);
+  var stage='cam';
+  try{
+    showMsg('تشغيل الكاميرا…');
+    if(!stream)await startCamera();
+    keepAwake();
+    translate('Hello').catch(function(){}); // يفتح الاتصال بالترجمة من بدري
+    stage='ocr';setProg(.08);showMsg('تحميل قارئ النصوص…');
+    await withTimeout(buildPool(function(st,p){
+      setProg(.08+p*.92);showMsg((LABELS[st]||'تحميل قارئ النصوص')+'… '+Math.round(p*100)+'٪');
+    }),180000,'التحميل طوّل. تأكد من الإنترنت وحدّث الصفحة.');
+    started=true;running=true;startEl.hidden=true;
+    setPlay();resetDetect();loop();
+    if(!S.seenArea){S.seenArea=true;save();openArea()}
+  }catch(e){
+    console.error(e);
+    showMsg(stage==='cam'?camMsg(e):((e&&e.ui)||'ما قدرت أحمّل قارئ النصوص. تأكد من الإنترنت وحدّث الصفحة.'),true);
+    progBox.hidden=true;goBtn.disabled=false;
+  }
+});
+
+applyUI();
+if(EMBED)showMsg('ملاحظة: داخل Claude أو أي تطبيق ثاني ما تشتغل الكاميرا. افتح رابط موقعك (github.io) في سفاري أو كروم.');
+})();
+</script>
+</body>
+</html>
